@@ -2,7 +2,8 @@ from datetime import datetime, timedelta, timezone
 from typing import Annotated
 
 from ..database import SessionLocal
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.templating import Jinja2Templates
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from ..models import Users
 from pydantic import BaseModel
@@ -68,6 +69,14 @@ def get_db():
 db_dependency = Annotated[Session, Depends(get_db)]
 oauth2_bearer = OAuth2PasswordBearer(tokenUrl="auth/token")
 
+templates = Jinja2Templates(directory="TodoApp/templates")
+
+### Pages ###
+@router.get("/login-page")
+async def login_page(request: Request):
+    return templates.TemplateResponse(name="login.html", request=request)
+
+### Endpoints ###
 def authenticate_user(username: str, password: str, db: db_dependency):
     user = db.query(Users).filter(Users.username == username).first()
     if not user:
