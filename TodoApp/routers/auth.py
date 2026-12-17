@@ -76,6 +76,10 @@ templates = Jinja2Templates(directory="TodoApp/templates")
 async def login_page(request: Request):
     return templates.TemplateResponse(name="login.html", request=request)
 
+@router.get("/register-page")
+async def register_page(request: Request):
+    return templates.TemplateResponse(name="register.html", request=request)
+
 ### Endpoints ###
 def authenticate_user(username: str, password: str, db: db_dependency):
     user = db.query(Users).filter(Users.username == username).first()
