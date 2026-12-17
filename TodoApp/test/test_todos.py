@@ -84,3 +84,46 @@ def test_create_todo(test_todo):
     assert model.priority == 3
     assert model.complete == False
     assert model.owner_id == 1
+    
+def test_update_todo(test_todo):
+    request_data = {
+        "title": "Updated Todo",
+        "description": "Updated Description",
+        "priority": 4,
+        "complete": True
+    }
+    response = client.put("/todo/1", json=request_data)
+    assert response.status_code == status.HTTP_204_NO_CONTENT
+
+    db = TestingSessionLocal()
+    model = db.query(Todos).filter(Todos.id == 1).first()
+    assert model is not None
+    assert model.title == "Updated Todo"
+    assert model.description == "Updated Description"
+    assert model.priority == 4
+    assert model.complete == True
+    assert model.owner_id == 1
+
+def test_update_todo_not_found(test_todo):
+    request_data = {
+        "title": "Updated Todo",
+        "description": "Updated Description",
+        "priority": 4,
+        "complete": True
+    }
+    response = client.put("/todo/999", json=request_data)
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert response.json() == {"detail": "Todo not found."}
+    
+def test_delete_todo(test_todo):
+    response = client.delete("/todo/1")
+    assert response.status_code == status.HTTP_204_NO_CONTENT
+
+    db = TestingSessionLocal()
+    model = db.query(Todos).filter(Todos.id == 1).first()
+    assert model is None
+
+def test_delete_todo_not_found(test_todo):
+    response = client.delete("/todo/999")
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert response.json() == {"detail": "Todo not found."}
