@@ -1,19 +1,18 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, status
+from fastapi.responses import RedirectResponse
 from .routers import auth, todos, admin, users
 from .models import Base
 from .database import engine
-from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 
 app = FastAPI()
 
 Base.metadata.create_all(bind=engine)
-templates = Jinja2Templates(directory="TodoApp/templates")
 app.mount("/static", StaticFiles(directory="TodoApp/static"), name="static")
 
 @app.get('/')
 def home(request: Request):
-    return templates.TemplateResponse(name="home.html", request=request)
+    return RedirectResponse(url="/todos/todo-page", status_code=status.HTTP_302_FOUND)
 
 @app.get('/healthy')
 def healthy():
