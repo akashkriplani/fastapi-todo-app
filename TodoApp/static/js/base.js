@@ -146,9 +146,8 @@ if (loginForm) {
       if (response.ok) {
         // Handle success (e.g., redirect to dashboard)
         const data = await response.json();
-        // Delete any cookies available
-        logout();
-        // Save token to cookie
+        // Replace any previous authentication token without triggering logout navigation.
+        document.cookie = "access_token=; Max-Age=0; path=/";
         document.cookie = `access_token=${data.access_token}; path=/`;
         window.location.href = "/todos/todo-page"; // Change this to your desired redirect page
       } else {
@@ -227,19 +226,10 @@ function getCookie(name) {
   return cookieValue;
 }
 
-function logout() {
-  // Get all cookies
-  const cookies = document.cookie.split(";");
-
-  // Iterate through all cookies and delete each one
-  for (let i = 0; i < cookies.length; i++) {
-    const cookie = cookies[i];
-    const eqPos = cookie.indexOf("=");
-    const name = eqPos > -1 ? cookie.substr(0, eqPos) : cookie;
-    // Set the cookie's expiry date to a past date to delete it
-    document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
+function logout(event) {
+  if (event) {
+    event.preventDefault();
   }
-
-  // Redirect to the login page
+  document.cookie = "access_token=; Max-Age=0; path=/";
   window.location.href = "/auth/login-page";
 }
