@@ -75,6 +75,22 @@ async def render_todo_page(request: Request, db: db_dependency):
         return templates.TemplateResponse(name="add-todo.html", request=request, context={"user": user})
     except:
         return RedirectResponse(url='/auth/login-page')
+    
+@router.get("/edit-todo-page/{todo_id}")
+async def edit_todo_page(request: Request, todo_id: int, db: db_dependency):
+    try:
+        user = await get_current_user(request.cookies.get('access_token'))
+        
+        if user is None:
+            return redirect_to_login()
+        
+        todo = db.query(Todos).filter(Todos.id == todo_id).filter(Todos.owner_id == user.get('id')).first()
+        if todo is None:
+            return RedirectResponse(url='/todos/todo-page')
+        
+        return templates.TemplateResponse(name="edit-todo.html", request=request, context={"todo": todo, "user": user})
+    except:
+        return RedirectResponse(url='/auth/login-page')
 
 ### Endpoints ###
 @router.get("/", status_code=status.HTTP_200_OK)
