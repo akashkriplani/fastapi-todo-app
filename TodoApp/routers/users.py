@@ -37,7 +37,7 @@ async def get_user(user: user_dependency, db: db_dependency):
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail='Authentication failed.'
             )
-    user_data = db.query(Users).filter(Users.username == user.get('username')).first()
+    user_data = db.query(Users).filter(Users.id == user.get('id')).first()
     if not user_data:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

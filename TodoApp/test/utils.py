@@ -4,7 +4,8 @@ from sqlalchemy.pool import StaticPool
 from fastapi.testclient import TestClient
 from ..database import Base
 from ..main import app
-from ..models import Todos
+from ..models import Todos, Users
+from ..routers.users import bcryptContext
 import pytest
 
 SQLALCHEMY_DATABASE_URL = "sqlite:///./testdb.db"
@@ -26,7 +27,7 @@ def override_get_db():
         db.close()
         
 def override_get_current_user():
-    return { "id": 1, "username": "johndoe", "user_role": "admin" }
+    return { "id": 1, "username": "johndoetest", "user_role": "admin" }
 
 client = TestClient(app)
 
@@ -40,4 +41,24 @@ def test_todo():
     yield todo
     with engine.connect() as connection:
         connection.execute(text("DELETE FROM todos;"))
+        connection.commit()
+        
+@pytest.fixture
+def test_user():
+    user = Users(
+        username="johndoetest",
+        email="johndoetest@example.com",
+        first_name="John",
+        last_name="Doe",
+        role="admin",
+        hashed_password=bcryptContext.hash("test@123!"),
+        phone_number="(111)-111-1111"
+    )
+    
+    db = TestingSessionLocal()
+    db.add(user)
+    db.commit()
+    yield user
+    with engine.connect() as connection:
+        connection.execute(text("DELETE FROM users;"))
         connection.commit()
