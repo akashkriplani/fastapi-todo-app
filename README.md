@@ -18,7 +18,7 @@ A todo-list web app built with FastAPI, SQLAlchemy, and server-rendered Jinja2 t
 
 - **Backend:** Python, FastAPI, SQLAlchemy, Alembic
 - **Frontend:** Jinja2 HTML templates, Bootstrap, CSS, and JavaScript
-- **Database:** PostgreSQL in the deployed configuration; SQLite can be used for local development
+- **Database:** PostgreSQL in the deployed configuration (free version deployed on render will work till Jan 17, 2027); SQLite can be used for local development
 
 ## Get started locally
 
@@ -31,7 +31,7 @@ Install Python 3.10 or later and Git. Run all commands from the repository root 
 **Windows PowerShell:**
 
 ```powershell
-py -m venv .venv
+python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
